@@ -29,3 +29,11 @@ Paths in the scripts expect /home/claude/kai, /home/claude/out, /root/voices, /h
 - Ride trends (currently "In this town…" and HUSS HUSS HUSS). Variety: new settings + side characters each time, max one returning regular per story.
 - Fiction line in every description. Not made for kids. Clean, no real names/places, no heavy topics.
 - Post 2/day: weekdays 3:30 PM + 6:00 PM ET, weekends 10:00 AM + 6:00 PM ET.
+
+## Swapping in a better version (made on Ubuntu/WSL)
+1. `git clone https://github.com/miniclips37/kais-crazy-life-videos` (jameselam-creator has push access).
+2. Save the improved video with the SAME name, e.g. `Kai_19.mp4` (vertical 1080x1920, under ~60 s). Brand-new stories get a new number (26, 27...) plus a `meta.json` entry: `"26": ["title #shorts", "description incl. fiction line"]`.
+3. `git add . && git commit -m "Better Kai_19" && git push`, then tell Claude "swapped 19".
+- Not uploaded yet → the new file is simply used when it's uploaded.
+- Scheduled but not public yet → Claude uploads the new file into the same time slot and deletes the old scheduled copy.
+- Already public → not replaced (would lose its views); post the new one as a "remastered"/Part 2 instead.
