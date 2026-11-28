@@ -23,9 +23,17 @@ Paths in the scripts expect /home/claude/kai, /home/claude/out, /root/voices, /h
 - Set `scenes[0]['punch']=True` for the hook. Upbeat stories: run the addmusic step (see addmusic.py) to add the original beat.
 - Add title/description to ../meta.json (must include the fiction line and the Oculus CC BY credit), then commit Kai_<id>.mp4 + meta.json to the repo root.
 
+## Punchline-first re-cuts (`recut.py`, Nov 28)
+- Each story in `R` opens ON the punchline: scene 0 = funniest image + big 2-line headline (`head(d,"LINE 1|LINE 2")`) + the punchline line as its caption (`cap=[...]` overrides the 3-word caption chunks).
+- Scene 0 is a clean full-size still on frame 0 (`still0`: no punch zoom, caption not shrunk). `hold` adds a reaction pause after a scene; `endgap` is short so the last line flows straight back into the opener (loop).
+- Check stills first: `python3 recut.py draw 19` (no TTS) → `v19/s*.png`; `python3 recut.py stills 19` also prints voice timing (target 10-13 s).
+- Render: `KOKORO_DIR=/root/voices OUT_DIR=/home/claude/out python3 recut.py render 19` (adds the music bed too).
+- `capt.py` imports a legacy `script.py` + `durs.json` that aren't in the repo; for a fresh setup create stubs: `echo 'LINES={};CAPTIONS={}' > script.py; echo '{}' > durs.json`.
+- No root / no Poppins installed? Copy `pipeline/` elsewhere and sed the hardcoded paths (`/home/claude/out`, `/root/voices`, `/home/claude/sfxsrc`, the Poppins path) to your own dirs.
+
 ## Rules (from research + analytics)
-- HPC: Hook in 1st second (weird rule / twist question), Progression that delivers the promise, Climax/twist at the very END. Never pay off early.
-- 15–20 s, fast, word-chunk captions, close-ups, real SFX, loop the last line into the first when possible.
+- HPC: Hook in 1st second (weird rule / twist question), Progression that delivers the promise, Climax/twist at the very END. (Superseded for re-cuts: show the payoff first, then rewind.)
+- Open ON the punchline (Nov 28: setup-first openers retain ~41%, punchline-first ~53%; goal 60-70%). 10–13 s, narrator speed ~1.3, word-chunk captions, close-ups, real SFX, loop the last line into the first when possible.
 - Ride trends (currently "In this town…" and HUSS HUSS HUSS). Variety: new settings + side characters each time, max one returning regular per story.
 - Fiction line in every description. Not made for kids. Clean, no real names/places, no heavy topics.
 - Post 2/day: weekdays 3:30 PM + 6:00 PM ET, weekends 10:00 AM + 6:00 PM ET.

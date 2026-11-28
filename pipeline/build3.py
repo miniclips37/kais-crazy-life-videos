@@ -26,11 +26,11 @@ def cap_img(words, emph):
 def video(st,auds,sr):
     vid=st["id"]; plan=[]
     for i,a in enumerate(auds):
-        gap=1.0 if i==len(auds)-1 else 0.12
+        gap=st.get("endgap",1.0) if i==len(auds)-1 else 0.12+st["scenes"][i].get("hold",0)
         plan.append(round((len(a)/sr+gap)*FPS))
     for i,sc in enumerate(st["scenes"]):
         n=plan[i]; base=Image.open(f"v{vid}/s{i:02d}.png").convert("RGB")
-        spoken=" ".join(t for _,t in sc["v"]); cs=chunks(spoken); em=emph_set(sc)
+        spoken=" ".join(t for _,t in sc["v"]); cs=[x.split() for x in sc["cap"]] if sc.get("cap") else chunks(spoken); em=emph_set(sc)
         speak_frames=max(1,int(len(auds[i])/sr*FPS)); weights=[sum(len(w) for w in c)+2 for c in cs]
         bounds=np.cumsum([0]+weights)/sum(weights)*speak_frames
         imgs=[cap_img(c,em) for c in cs]
@@ -40,13 +40,13 @@ def video(st,auds,sr):
         for t in range(n):
             if t<cut:
                 z=1.0+0.06*t/max(cut-1,1); px,py=W/2,H*0.42
-                if sc.get("punch") and t<6: z=1.2-0.033*t
+                if sc.get("punch") and not sc.get("still0") and t<6: z=1.2-0.033*t
             else:
                 tt=t-cut; z=1.45+0.05*tt/max(n-cut,1); px,py=cx,cy
             cw,ch=W/z,H/z; x0=min(max(px-cw/2,0),W-cw); y0=min(max(py-ch/2,0),H-ch)
             fr=base.resize((W,H),Image.BILINEAR,box=(x0,y0,x0+cw,y0+ch))
             k=int(np.searchsorted(bounds,t,side="right"))-1; k=min(max(k,0),len(imgs)-1)
-            ci=imgs[k]; since=t-int(bounds[k]); pop=min(1,0.75+0.25*since/3)
+            ci=imgs[k]; since=t-int(bounds[k]); pop=1 if sc.get("still0") and k==0 else min(1,0.75+0.25*since/3)
             if pop<1: ci=ci.resize((int(W*pop),int(300*pop)))
             fr.paste(ci,((W-ci.width)//2,1180+(300-ci.height)//2),ci); p.stdin.write(fr.tobytes())
         p.stdin.close(); assert p.wait()==0; os.rename(tmp,f"v{vid}/p{i:02d}.mp4")
